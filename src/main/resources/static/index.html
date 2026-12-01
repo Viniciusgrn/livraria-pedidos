@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Livraria Online - Efetuar Pedido</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; margin: 0; background: #f3f4f7; color: #1f2430; }
+  header { background: #1d3557; color: #fff; padding: 14px 24px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+  header h1 { font-size: 20px; margin: 0; flex: 1; }
+  header label { font-size: 14px; }
+  select, input, button { font: inherit; padding: 7px 10px; border: 1px solid #b9bfcc; border-radius: 6px; }
+  button { background: #1d3557; color: #fff; border: none; cursor: pointer; }
+  button.secundario { background: #6b7385; }
+  button.perigo { background: #b3261e; }
+  button:disabled { background: #b9bfcc; cursor: not-allowed; }
+  main { max-width: 1100px; margin: 20px auto; padding: 0 16px; display: grid; gap: 16px; }
+  section { background: #fff; border-radius: 10px; padding: 16px 20px; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  section h2 { font-size: 17px; margin: 0 0 12px; color: #1d3557; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #e3e6ee; }
+  th { background: #eef1f7; }
+  td.num, th.num { text-align: right; }
+  .linha { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 10px; }
+  .campo { display: flex; flex-direction: column; gap: 3px; font-size: 13px; }
+  .mensagem { padding: 10px 12px; border-radius: 6px; margin-top: 10px; font-size: 14px; display: none; }
+  .mensagem.erro { display: block; background: #fde8e6; color: #8c1d18; border: 1px solid #f2b8b5; }
+  .mensagem.ok { display: block; background: #e3f4e6; color: #17592a; border: 1px solid #a8d8b1; }
+  .mensagem.aviso { display: block; background: #fff4d6; color: #6b4e00; border: 1px solid #ecd28a; }
+  .etiqueta { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 12px; font-weight: 600; background: #e3e6ee; }
+  .CONFIRMADO { background: #cfe8ff; } .EM_PROCESSAMENTO { background: #fff0b3; } .CANCELADO { background: #f9c9c5; }
+  .ENTREGUE { background: #c9efd1; } .FINALIZADO { background: #d7d7e0; }
+  .resumo td { border: none; padding: 3px 8px; }
+  .resumo tr.total td { font-weight: 700; font-size: 16px; border-top: 2px solid #1d3557; }
+  .teste { border: 2px dashed #b9bfcc; background: #fafbfd; }
+  small { color: #5d6474; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Livraria Online &mdash; Efetuar Pedido</h1>
+  <label>Cliente autenticado:
+    <select id="cliente"></select>
+  </label>
+  <span id="perfilCliente" class="etiqueta"></span>
+</header>
+
+<main>
+  <section id="secCatalogo">
+    <h2>Catálogo de livros</h2>
+    <table>
+      <thead><tr><th>Título</th><th>Autor</th><th class="num">Preço</th><th>Qtd.</th><th></th></tr></thead>
+      <tbody id="livros"></tbody>
+    </table>
+  </section>
+
+  <section id="secCarrinho">
+    <h2>1. Carrinho</h2>
+    <div class="linha">
+      <button id="btnVerCarrinho">Visualizar carrinho</button>
+      <button id="btnEsvaziar" class="secundario">Esvaziar carrinho</button>
+    </div>
+    <table id="tabCarrinho" style="display:none">
+      <thead><tr><th>Livro</th><th class="num">Preço unitário</th><th class="num">Quantidade</th><th class="num">Subtotal</th></tr></thead>
+      <tbody id="itensCarrinho"></tbody>
+      <tfoot><tr><th colspan="3" class="num">Valor dos itens</th><th class="num" id="subtotalCarrinho"></th></tr></tfoot>
+    </table>
+    <div class="linha" style="margin-top:10px">
+      <button id="btnConfirmarCarrinho" disabled>Confirmar itens e continuar</button>
+    </div>
+    <div id="msgCarrinho" class="mensagem"></div>
+  </section>
+
+  <section id="secEntrega" style="display:none">
+    <h2>2. Endereço de entrega</h2>
+    <div class="linha">
+      <div class="campo">CEP <input id="cep" placeholder="00000-000" maxlength="9" size="10"></div>
+      <div class="campo">Logradouro <input id="logradouro" size="28" value="Rua das Flores"></div>
+      <div class="campo">Número <input id="numero" size="5" value="100"></div>
+      <div class="campo">Cidade <input id="cidade" size="16" value="Bragança Paulista"></div>
+      <div class="campo">UF <input id="uf" size="2" maxlength="2" value="SP"></div>
+      <button id="btnCalcularFrete">Calcular frete</button>
+    </div>
+    <div id="msgEntrega" class="mensagem"></div>
+  </section>
+
+  <section id="secPagamento" style="display:none">
+    <h2>3. Pagamento</h2>
+    <table class="resumo" style="max-width:420px">
+      <tr><td>Perfil do cliente</td><td class="num" id="rPerfil"></td></tr>
+      <tr><td>Região de entrega</td><td class="num" id="rRegiao"></td></tr>
+      <tr><td>Valor dos itens</td><td class="num" id="rSubtotal"></td></tr>
+      <tr><td>Desconto do perfil</td><td class="num" id="rDesconto"></td></tr>
+      <tr><td>Frete</td><td class="num" id="rFrete"></td></tr>
+      <tr class="total"><td>Total a pagar</td><td class="num" id="rTotal"></td></tr>
+    </table>
+    <div class="linha" style="margin-top:12px">
+      <div class="campo">Forma de pagamento
+        <select id="forma">
+          <option value="">Selecione...</option>
+          <option value="CARTAO_CREDITO">Cartão de crédito</option>
+          <option value="PIX">Pix</option>
+          <option value="BOLETO">Boleto bancário</option>
+        </select>
+      </div>
+      <div class="campo" id="campoCartao" style="display:none">Número do cartão (16 dígitos)
+        <input id="numeroCartao" maxlength="20" size="20">
+      </div>
+      <div class="campo" id="campoPix" style="display:none">Chave Pix
+        <input id="chavePix" size="24">
+      </div>
+      <button id="btnConfirmarPedido">Confirmar pedido</button>
+    </div>
+    <div id="msgPagamento" class="mensagem"></div>
+  </section>
+
+  <section id="secPedidos">
+    <h2>Meus pedidos</h2>
+    <table>
+      <thead><tr><th>#</th><th>Status</th><th>Perfil</th><th>Região</th><th>Pagamento</th>
+        <th class="num">Itens</th><th class="num">Desconto</th><th class="num">Frete</th><th class="num">Total</th><th>Ações</th></tr></thead>
+      <tbody id="pedidos"></tbody>
+    </table>
+    <div id="msgPedidos" class="mensagem"></div>
+  </section>
+
+  <section class="teste">
+    <h2>Ambiente de teste</h2>
+    <div class="linha">
+      <span>Data/hora do sistema: <strong id="relogio"></strong></span>
+      <button class="secundario" data-horas="47">Avançar 47 horas</button>
+      <button class="secundario" data-horas="1">Avançar 1 hora</button>
+      <button class="secundario" data-horas="48">Avançar 2 dias</button>
+      <button class="secundario" id="btnReiniciarRelogio">Voltar à data real</button>
+    </div>
+    <small>Simuladores dos sistemas externos: cartões terminados em 0000 e chaves Pix iniciadas por "recusa" não são autorizados.
+      CEPs de 01000-000 a 39999-999 pertencem à região Sudeste.</small>
+    <div id="msgTeste" class="mensagem"></div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const moeda = v => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const nomes = { SEM_PERFIL: 'Sem perfil (0%)', BRONZE: 'Bronze (3%)', PRATA: 'Prata (5%)', OURO: 'Ouro (10%)',
+  SUDESTE: 'Sudeste (frete 5%)', OUTRAS: 'Outras regiões (frete 10%)', CARTAO_CREDITO: 'Cartão de crédito', PIX: 'Pix',
+  CRIADO: 'Pedido criado', EM_PROCESSAMENTO: 'Em processamento', CONFIRMADO: 'Confirmado', CANCELADO: 'Cancelado',
+  ENTREGUE: 'Entregue', FINALIZADO: 'Finalizado' };
+let clientes = [];
+
+async function api(metodo, url, corpo) {
+  const resposta = await fetch('/api' + url, {
+    method: metodo,
+    headers: corpo ? { 'Content-Type': 'application/json' } : {},
+    body: corpo ? JSON.stringify(corpo) : undefined
+  });
+  const dados = await resposta.json().catch(() => ({}));
+  if (!resposta.ok) throw new Error(dados.erro || 'Erro inesperado (' + resposta.status + ')');
+  return dados;
+}
+function mensagem(id, tipo, texto) { const el = $(id); el.className = 'mensagem ' + (tipo || ''); el.textContent = texto || ''; }
+const clienteId = () => $('cliente').value;
+
+async function carregarClientes() {
+  const selecionado = clienteId();
+  clientes = await api('GET', '/clientes');
+  $('cliente').innerHTML = clientes.map(c => `<option value="${c.id}">${c.nome}</option>`).join('');
+  if (selecionado) $('cliente').value = selecionado;
+  atualizarPerfil();
+}
+function atualizarPerfil() {
+  const c = clientes.find(c => String(c.id) === clienteId());
+  $('perfilCliente').textContent = c ? 'Cliente desde ' + c.dataCadastro.split('-').reverse().join('/') + ' — ' + nomes[c.perfil] : '';
+}
+async function carregarLivros() {
+  const livros = await api('GET', '/livros');
+  $('livros').innerHTML = livros.map(l => `<tr><td>${l.titulo}</td><td>${l.autor}</td><td class="num">${moeda(l.preco)}</td>
+    <td><input type="number" min="1" value="1" id="qtd${l.id}" style="width:64px"></td>
+    <td><button onclick="adicionar(${l.id})">Adicionar ao carrinho</button></td></tr>`).join('');
+}
+async function adicionar(livroId) {
+  try {
+    await api('POST', `/clientes/${clienteId()}/carrinho/itens`, { livroId, quantidade: Number($('qtd' + livroId).value) });
+    await verCarrinho();
+  } catch (e) { mensagem('msgCarrinho', 'erro', e.message); }
+}
+function reiniciarFluxo() {
+  $('tabCarrinho').style.display = 'none';
+  $('btnConfirmarCarrinho').disabled = true;
+  $('secEntrega').style.display = 'none';
+  $('secPagamento').style.display = 'none';
+  ['msgCarrinho', 'msgEntrega', 'msgPagamento', 'msgPedidos', 'msgTeste'].forEach(id => mensagem(id));
+}
+async function verCarrinho() {
+  reiniciarFluxo();
+  try {
+    const carrinho = await api('GET', `/clientes/${clienteId()}/carrinho`);
+    $('itensCarrinho').innerHTML = carrinho.itens.map(i => `<tr><td>${i.titulo}</td><td class="num">${moeda(i.precoUnitario)}</td>
+      <td class="num">${i.quantidade}</td><td class="num">${moeda(i.subtotal)}</td></tr>`).join('');
+    $('subtotalCarrinho').textContent = moeda(carrinho.subtotal);
+    $('tabCarrinho').style.display = '';
+    $('btnConfirmarCarrinho').disabled = false;
+  } catch (e) { mensagem('msgCarrinho', 'erro', e.message); }
+}
+async function calcularFrete() {
+  mensagem('msgEntrega'); $('secPagamento').style.display = 'none';
+  try {
+    const r = await api('GET', `/clientes/${clienteId()}/pedido/resumo?cep=${encodeURIComponent($('cep').value)}`);
+    $('rPerfil').textContent = nomes[r.perfil]; $('rRegiao').textContent = nomes[r.regiao];
+    $('rSubtotal').textContent = moeda(r.subtotal); $('rDesconto').textContent = '- ' + moeda(r.desconto);
+    $('rFrete').textContent = '+ ' + moeda(r.frete); $('rTotal').textContent = moeda(r.total);
+    $('secPagamento').style.display = '';
+    mensagem('msgPagamento');
+  } catch (e) { mensagem('msgEntrega', 'erro', e.message); }
+}
+function dadosPagamento(forma, numeroCartao, chavePix) {
+  return { forma, numeroCartao: forma === 'CARTAO_CREDITO' ? numeroCartao : null, chavePix: forma === 'PIX' ? chavePix : null };
+}
+async function confirmarPedido() {
+  try {
+    const p = await api('POST', `/clientes/${clienteId()}/pedidos`, Object.assign({
+      cep: $('cep').value, logradouro: $('logradouro').value, numero: $('numero').value, cidade: $('cidade').value, uf: $('uf').value
+    }, dadosPagamento($('forma').value, $('numeroCartao').value, $('chavePix').value)));
+    reiniciarFluxo();
+    if (p.status === 'CONFIRMADO') {
+      mensagem('msgPedidos', 'ok', `Pedido nº ${p.id} confirmado. Total pago: ${moeda(p.total)}.`);
+    } else {
+      mensagem('msgPedidos', 'aviso', `Pedido nº ${p.id} registrado, mas o pagamento não foi autorizado. ` +
+        `O pedido permanece em processamento e será cancelado se o pagamento não for autorizado em até 2 dias.`);
+    }
+    await carregarPedidos();
+  } catch (e) { mensagem('msgPagamento', 'erro', e.message); }
+}
+async function carregarPedidos() {
+  const pedidos = await api('GET', `/clientes/${clienteId()}/pedidos`);
+  $('pedidos').innerHTML = pedidos.map(p => `<tr><td>${p.id}</td><td><span class="etiqueta ${p.status}">${nomes[p.status]}</span></td>
+    <td>${nomes[p.perfil]}</td><td>${nomes[p.regiao]}</td><td>${nomes[p.formaPagamento]}</td>
+    <td class="num">${moeda(p.subtotal)}</td><td class="num">${moeda(p.desconto)}</td><td class="num">${moeda(p.frete)}</td>
+    <td class="num"><strong>${moeda(p.total)}</strong></td>
+    <td>
+      <button onclick="novaTentativa(${p.id})">Pagar novamente</button>
+      <button onclick="acao(${p.id}, 'entrega')">Confirmar entrega</button>
+      <button class="perigo" onclick="acao(${p.id}, 'cancelamento')">Cancelar</button>
+      <button class="secundario" onclick="acao(${p.id}, 'finalizacao')">Finalizar</button>
+    </td></tr>`).join('') || '<tr><td colspan="10">Nenhum pedido registrado.</td></tr>';
+}
+async function acao(pedidoId, tipo) {
+  try {
+    const p = await api('POST', `/pedidos/${pedidoId}/${tipo}`);
+    mensagem('msgPedidos', 'ok', `Pedido nº ${p.id}: situação atual "${nomes[p.status]}".`);
+  } catch (e) { mensagem('msgPedidos', 'erro', e.message); }
+  await carregarPedidos();
+}
+async function novaTentativa(pedidoId) {
+  const forma = prompt('Forma de pagamento da nova tentativa (CARTAO ou PIX):', 'CARTAO');
+  if (forma === null) return;
+  const cartao = forma.trim().toUpperCase().startsWith('C');
+  const valor = prompt(cartao ? 'Número do cartão (16 dígitos):' : 'Chave Pix:', '');
+  if (valor === null) return;
+  try {
+    const p = await api('POST', `/pedidos/${pedidoId}/pagamento`,
+      dadosPagamento(cartao ? 'CARTAO_CREDITO' : 'PIX', valor, valor));
+    const tipo = p.status === 'CONFIRMADO' ? 'ok' : 'aviso';
+    const texto = p.status === 'CONFIRMADO' ? 'pagamento autorizado, pedido confirmado.'
+      : p.status === 'CANCELADO' ? 'prazo de 2 dias expirado, pedido cancelado.'
+      : 'pagamento não autorizado, pedido permanece em processamento.';
+    mensagem('msgPedidos', tipo, `Pedido nº ${p.id}: ${texto}`);
+  } catch (e) { mensagem('msgPedidos', 'erro', e.message); }
+  await carregarPedidos();
+}
+async function atualizarRelogio() {
+  const r = await api('GET', '/teste/relogio');
+  $('relogio').textContent = new Date(r.agora).toLocaleString('pt-BR');
+}
+async function avancarRelogio(horas) {
+  const r = await api('POST', `/teste/relogio/avancar?horas=${horas}`);
+  mensagem('msgTeste', 'ok', `Relógio adiantado em ${horas} hora(s). Pedidos cancelados por falta de pagamento: ${r.pedidosCancelados}.`);
+  await atualizarRelogio(); await carregarClientes(); await carregarPedidos();
+}
+
+$('cliente').addEventListener('change', () => { atualizarPerfil(); reiniciarFluxo(); carregarPedidos(); });
+$('btnVerCarrinho').addEventListener('click', verCarrinho);
+$('btnEsvaziar').addEventListener('click', async () => { await api('DELETE', `/clientes/${clienteId()}/carrinho/itens`); reiniciarFluxo(); mensagem('msgCarrinho', 'ok', 'Carrinho esvaziado.'); });
+$('btnConfirmarCarrinho').addEventListener('click', () => { $('secEntrega').style.display = ''; $('cep').focus(); });
+$('btnCalcularFrete').addEventListener('click', calcularFrete);
+$('forma').addEventListener('change', () => {
+  $('campoCartao').style.display = $('forma').value === 'CARTAO_CREDITO' ? '' : 'none';
+  $('campoPix').style.display = $('forma').value === 'PIX' ? '' : 'none';
+});
+$('btnConfirmarPedido').addEventListener('click', confirmarPedido);
+$('btnReiniciarRelogio').addEventListener('click', async () => {
+  await api('POST', '/teste/relogio/reiniciar');
+  mensagem('msgTeste', 'ok', 'Relógio do sistema voltou à data real.');
+  await atualizarRelogio(); await carregarClientes(); await carregarPedidos();
+});
+document.querySelectorAll('[data-horas]').forEach(b => b.addEventListener('click', () => avancarRelogio(b.dataset.horas)));
+
+(async () => { await carregarClientes(); await carregarLivros(); await carregarPedidos(); await atualizarRelogio(); })();
+</script>
+</body>
+</html>

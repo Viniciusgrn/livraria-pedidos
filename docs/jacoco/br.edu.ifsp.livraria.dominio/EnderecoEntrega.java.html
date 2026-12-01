@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EnderecoEntrega.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">livraria-pedidos</a> &gt; <a href="index.source.html" class="el_package">br.edu.ifsp.livraria.dominio</a> &gt; <span class="el_source">EnderecoEntrega.java</span></div><h1>EnderecoEntrega.java</h1><pre class="source lang-java linenums">package br.edu.ifsp.livraria.dominio;
+
+import jakarta.persistence.Embeddable;
+
+@Embeddable
+public class EnderecoEntrega {
+
+    private String cep;
+    private String logradouro;
+    private String numero;
+    private String cidade;
+    private String uf;
+
+<span class="nc" id="L14">    protected EnderecoEntrega() {</span>
+<span class="nc" id="L15">    }</span>
+
+<span class="fc" id="L17">    public EnderecoEntrega(String cep, String logradouro, String numero, String cidade, String uf) {</span>
+<span class="fc bfc" id="L18" title="All 4 branches covered.">        if (cep == null || cep.isBlank()) {</span>
+<span class="fc" id="L19">            throw new IllegalArgumentException(&quot;CEP e obrigatorio&quot;);</span>
+        }
+<span class="fc bfc" id="L21" title="All 4 branches covered.">        if (logradouro == null || logradouro.isBlank()) {</span>
+<span class="fc" id="L22">            throw new IllegalArgumentException(&quot;Logradouro e obrigatorio&quot;);</span>
+        }
+<span class="fc" id="L24">        this.cep = cep.trim();</span>
+<span class="fc" id="L25">        this.logradouro = logradouro;</span>
+<span class="fc" id="L26">        this.numero = numero;</span>
+<span class="fc" id="L27">        this.cidade = cidade;</span>
+<span class="fc" id="L28">        this.uf = uf;</span>
+<span class="fc" id="L29">    }</span>
+
+    public String getCep() {
+<span class="fc" id="L32">        return cep;</span>
+    }
+
+    public String getLogradouro() {
+<span class="fc" id="L36">        return logradouro;</span>
+    }
+
+    public String getNumero() {
+<span class="fc" id="L40">        return numero;</span>
+    }
+
+    public String getCidade() {
+<span class="fc" id="L44">        return cidade;</span>
+    }
+
+    public String getUf() {
+<span class="fc" id="L48">        return uf;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

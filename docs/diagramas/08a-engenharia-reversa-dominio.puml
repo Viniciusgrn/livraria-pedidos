@@ -1,0 +1,139 @@
+@startuml 08-classes-engenharia-reversa-producao-dominio
+top to bottom direction
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+hide circle
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  ArrowColor #000000
+  BackgroundColor<<teste>> #E8F5E9
+  BorderColor<<teste>> #2E7D32
+  BackgroundColor<<stub>> #E8F5E9
+}
+skinparam package {
+  BackgroundColor #F7F7F7
+  BorderColor #555555
+}
+hide empty members
+
+package "producao: dominio" as p_dominio {
+  class Carrinho {
+    - id: Long
+    - cliente: Cliente
+    - itens: List<ItemCarrinho>
+    + adicionar(livro: Livro, quantidade: int): void
+    + estaVazio(): boolean
+    + subtotal(): BigDecimal
+    + esvaziar(): void
+  }
+  class Cliente {
+    - id: Long
+    - nome: String
+    - email: String
+    - dataCadastro: LocalDate
+    + perfilEm(hoje: LocalDate): PerfilCliente
+  }
+  class EnderecoEntrega {
+    - cep: String
+    - logradouro: String
+    - numero: String
+    - cidade: String
+    - uf: String
+  }
+  enum FormaPagamento {
+    CARTAO_CREDITO
+    PIX
+  }
+  class ItemCarrinho {
+    - id: Long
+    - livro: Livro
+    - quantidade: int
+    + somarQuantidade(adicional: int): void
+    + subtotal(): BigDecimal
+  }
+  class ItemPedido {
+    - id: Long
+    - titulo: String
+    - precoUnitario: BigDecimal
+    - quantidade: int
+    + subtotal(): BigDecimal
+  }
+  class Livro {
+    - id: Long
+    - titulo: String
+    - autor: String
+    - preco: BigDecimal
+  }
+  class Pedido {
+    + {static} PRAZO_PAGAMENTO_DIAS: int
+    - id: Long
+    - cliente: Cliente
+    - itens: List<ItemPedido>
+    - enderecoEntrega: EnderecoEntrega
+    - perfilAplicado: PerfilCliente
+    - regiao: Regiao
+    - formaPagamento: FormaPagamento
+    - subtotal: BigDecimal
+    - desconto: BigDecimal
+    - frete: BigDecimal
+    - total: BigDecimal
+    - status: StatusPedido
+    - dataCriacao: LocalDateTime
+    - dataPrimeiraRecusa: LocalDateTime
+    + {static} criar(cliente: Cliente,\n      carrinho: Carrinho,\n      endereco: EnderecoEntrega,\n      regiao: Regiao,\n      formaPagamento: FormaPagamento,\n      agora: LocalDateTime): Pedido
+    + {static} calcularDesconto(subtotal: BigDecimal,\n      perfil: PerfilCliente): BigDecimal
+    + {static} calcularFrete(subtotal: BigDecimal,\n      regiao: Regiao): BigDecimal
+    + aprovar(): void
+    + registrarPagamentoNaoAutorizado(agora: LocalDateTime): void
+    + registrarPagamentoAutorizado(): void
+    + prazoDePagamentoExpirado(agora: LocalDateTime): boolean
+    + cancelarPorFaltaDePagamento(agora: LocalDateTime): void
+    + confirmarEntrega(): void
+    + cancelar(): void
+    + finalizar(): void
+  }
+  enum PerfilCliente {
+    SEM_PERFIL
+    BRONZE
+    PRATA
+    OURO
+    - percentualDesconto: BigDecimal
+    + {static} porVinculo(dataCadastro: LocalDate,\n      hoje: LocalDate): PerfilCliente
+  }
+  enum Regiao {
+    SUDESTE
+    OUTRAS
+    - percentualFrete: BigDecimal
+  }
+  enum StatusPedido {
+    CRIADO
+    EM_PROCESSAMENTO
+    CONFIRMADO
+    CANCELADO
+    ENTREGUE
+    FINALIZADO
+  }
+  class TransicaoInvalidaException <<exception>> {
+  }
+}
+
+Carrinho --> Cliente : cliente
+Carrinho *--> ItemCarrinho : itens
+Carrinho ..> Livro
+Cliente ...> PerfilCliente
+ItemCarrinho --> Livro : livro
+Pedido --> Cliente : cliente
+Pedido *--> ItemPedido : itens
+Pedido *--> EnderecoEntrega : enderecoEntrega
+Pedido ---> PerfilCliente : perfilAplicado
+Pedido ---> Regiao : regiao
+Pedido ---> FormaPagamento : formaPagamento
+Pedido ---> StatusPedido : status
+Pedido ..> Carrinho
+Pedido ..> ItemCarrinho
+Pedido ....> TransicaoInvalidaException : <<throws>>
+@enduml

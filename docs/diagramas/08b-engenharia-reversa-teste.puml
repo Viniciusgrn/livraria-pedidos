@@ -1,0 +1,143 @@
+@startuml 08-classes-engenharia-reversa-teste
+left to right direction
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+hide circle
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  ArrowColor #000000
+  BackgroundColor<<teste>> #E8F5E9
+  BorderColor<<teste>> #2E7D32
+  BackgroundColor<<stub>> #E8F5E9
+}
+skinparam package {
+  BackgroundColor #F7F7F7
+  BorderColor #555555
+}
+hide empty members
+
+package "teste: aplicacao" as t_aplicacao {
+  class DadosPagamentoTest <<teste>> {
+    + 6 metodos de teste (@Test / @ParameterizedTest)
+  }
+  class EfetuarPedidoServiceTest <<teste>> {
+    - clientes: ClienteRepository
+    - carrinhos: CarrinhoRepository
+    - pedidos: PedidoRepository
+    - sistemaFrete: SistemaFrete
+    - sistemaCartao: SistemaCartao
+    - sistemaBanco: SistemaBanco
+    - relogio: RelogioDeTeste
+    - servico: EfetuarPedidoService
+    - cliente: Cliente
+    - carrinho: Carrinho
+    + 31 metodos de teste (@Test / @ParameterizedTest)
+  }
+  class RelogioDeTeste <<stub>> {
+    - instante: Instant
+  }
+}
+
+package "teste: dominio" as t_dominio {
+  class EntidadesTest <<teste>> {
+    - sommerville: Livro
+    - delamaro: Livro
+    + 14 metodos de teste (@Test / @ParameterizedTest)
+  }
+  class PedidoTest <<teste>> {
+    + 20 metodos de teste (@Test / @ParameterizedTest)
+  }
+  class PerfilClienteTest <<teste>> {
+    + 4 metodos de teste (@Test / @ParameterizedTest)
+  }
+}
+
+package "teste: externo" as t_externo {
+  class SimuladoresTest <<teste>> {
+    - frete: SistemaFreteSimulado
+    - cartao: SistemaCartaoSimulado
+    - banco: SistemaBancoSimulado
+    + 5 metodos de teste (@Test / @ParameterizedTest)
+  }
+}
+
+package "producao: dominio" as p_dominio {
+  class Carrinho
+  class Cliente
+  class EnderecoEntrega
+  class ItemCarrinho
+  class ItemPedido
+  class Livro
+  class Pedido
+  enum PerfilCliente
+  enum Regiao
+  enum StatusPedido
+}
+hide Carrinho members
+hide Cliente members
+hide EnderecoEntrega members
+hide ItemCarrinho members
+hide ItemPedido members
+hide Livro members
+hide Pedido members
+hide PerfilCliente members
+hide Regiao members
+hide StatusPedido members
+package "producao: aplicacao" as p_aplicacao {
+  class DadosPagamento
+  class EfetuarPedidoService
+  interface SistemaBanco
+  interface SistemaCartao
+  interface SistemaFrete
+}
+hide DadosPagamento members
+hide EfetuarPedidoService members
+hide SistemaBanco members
+hide SistemaCartao members
+hide SistemaFrete members
+package "producao: persistencia" as p_persistencia {
+  interface CarrinhoRepository
+  interface ClienteRepository
+  interface PedidoRepository
+}
+hide CarrinhoRepository members
+hide ClienteRepository members
+hide PedidoRepository members
+package "producao: externo" as p_externo {
+  class SistemaBancoSimulado
+  class SistemaCartaoSimulado
+  class SistemaFreteSimulado
+}
+hide SistemaBancoSimulado members
+hide SistemaCartaoSimulado members
+hide SistemaFreteSimulado members
+DadosPagamentoTest ..> DadosPagamento : <<testa>>
+EfetuarPedidoServiceTest ..> ClienteRepository : <<mock>>
+EfetuarPedidoServiceTest ..> CarrinhoRepository : <<mock>>
+EfetuarPedidoServiceTest ..> PedidoRepository : <<mock>>
+EfetuarPedidoServiceTest ..> SistemaFrete : <<mock>>
+EfetuarPedidoServiceTest ..> SistemaCartao : <<mock>>
+EfetuarPedidoServiceTest ..> SistemaBanco : <<mock>>
+EfetuarPedidoServiceTest ..> EfetuarPedidoService : <<testa>>
+EfetuarPedidoServiceTest ..> Cliente : <<usa>>
+EfetuarPedidoServiceTest ..> Carrinho : <<usa>>
+EfetuarPedidoServiceTest ..> DadosPagamento : <<usa>>
+EfetuarPedidoServiceTest ..> Pedido : <<usa>>
+EntidadesTest ..> Livro : <<testa>>
+EntidadesTest ..> Carrinho : <<testa>>
+EntidadesTest ..> Cliente : <<testa>>
+EntidadesTest ..> EnderecoEntrega : <<testa>>
+EntidadesTest ..> ItemCarrinho : <<testa>>
+PedidoTest ..> ItemPedido : <<testa>>
+PedidoTest ..> Pedido : <<testa>>
+PedidoTest ..> StatusPedido : <<testa>>
+PerfilClienteTest ..> PerfilCliente : <<testa>>
+SimuladoresTest ..> SistemaFreteSimulado : <<testa>>
+SimuladoresTest ..> SistemaCartaoSimulado : <<testa>>
+SimuladoresTest ..> SistemaBancoSimulado : <<testa>>
+SimuladoresTest ..> Regiao : <<testa>>
+@enduml

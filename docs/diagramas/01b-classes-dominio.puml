@@ -1,0 +1,117 @@
+@startuml 01b-classes-dominio
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  ArrowColor #000000
+}
+skinparam package {
+  BackgroundColor #F7F7F7
+  BorderColor #555555
+}
+hide empty members
+hide circle
+top to bottom direction
+
+package "dominio (camada de domínio)" as dominio {
+  class Cliente <<entity>> {
+    - id: Long
+    - nome: String
+    - email: String
+    - dataCadastro: LocalDate
+    + perfilEm(hoje: LocalDate): PerfilCliente
+  }
+  class Livro <<entity>> {
+    - id: Long
+    - titulo: String
+    - autor: String
+    - preco: BigDecimal
+  }
+  class Carrinho <<entity>> {
+    - id: Long
+    + adicionar(livro: Livro,\n      quantidade: int): void
+    + estaVazio(): boolean
+    + subtotal(): BigDecimal
+    + esvaziar(): void
+  }
+  class ItemCarrinho <<entity>> {
+    - id: Long
+    - quantidade: int
+    + subtotal(): BigDecimal
+  }
+  class Pedido <<entity>> {
+    - id: Long
+    - subtotal: BigDecimal
+    - desconto: BigDecimal
+    - frete: BigDecimal
+    - total: BigDecimal
+    - dataCriacao: LocalDateTime
+    - dataPrimeiraRecusa: LocalDateTime
+    + {static} criar(cliente: Cliente, carrinho: Carrinho, endereco: EnderecoEntrega,\n      regiao: Regiao, forma: FormaPagamento, agora: LocalDateTime): Pedido
+    + aprovar(): void
+    + registrarPagamentoAutorizado(): void
+    + registrarPagamentoNaoAutorizado(agora: LocalDateTime): void
+    + prazoDePagamentoExpirado(agora: LocalDateTime): boolean
+    + cancelarPorFaltaDePagamento(agora: LocalDateTime): void
+    + confirmarEntrega(): void
+    + cancelar(): void
+    + finalizar(): void
+  }
+  class ItemPedido <<entity>> {
+    - id: Long
+    - titulo: String
+    - precoUnitario: BigDecimal
+    - quantidade: int
+    + subtotal(): BigDecimal
+  }
+  class EnderecoEntrega <<value object>> {
+    - cep: String
+    - logradouro: String
+    - numero: String
+    - cidade: String
+    - uf: String
+  }
+  enum PerfilCliente <<enum>> {
+    SEM_PERFIL
+    BRONZE
+    PRATA
+    OURO
+    - percentualDesconto: BigDecimal
+    + {static} porVinculo(dataCadastro: LocalDate,\n      hoje: LocalDate): PerfilCliente
+  }
+  enum Regiao <<enum>> {
+    SUDESTE
+    OUTRAS
+    - percentualFrete: BigDecimal
+  }
+  enum FormaPagamento <<enum>> {
+    CARTAO_CREDITO
+    PIX
+  }
+  enum StatusPedido <<enum>> {
+    CRIADO
+    EM_PROCESSAMENTO
+    CONFIRMADO
+    CANCELADO
+    ENTREGUE
+    FINALIZADO
+  }
+}
+
+Pedido "1" *--> "1..*" ItemPedido : itens
+Pedido "1" *--> "1" EnderecoEntrega : enderecoEntrega
+Pedido --> "1" StatusPedido : status
+Pedido --> "1" FormaPagamento : formaPagamento
+Pedido --> "1" Regiao : regiao
+Pedido ...> Carrinho : <<use>>
+Pedido "0..*" ----> "1" Cliente : cliente
+Pedido ----> "1" PerfilCliente : perfilAplicado
+Carrinho "1" --> "1" Cliente : cliente
+Carrinho "1" *--> "0..*" ItemCarrinho : itens
+ItemCarrinho "0..*" --> "1" Livro : livro
+Cliente ..> PerfilCliente : <<use>>
+@enduml

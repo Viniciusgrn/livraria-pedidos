@@ -1,0 +1,123 @@
+@startuml 03-atividades
+!pragma useVerticalIf on
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  DiamondBackgroundColor #EEEEEE
+  DiamondBorderColor #000000
+}
+skinparam ArrowColor #000000
+skinparam swimlane {
+  BorderColor #555555
+  TitleBackgroundColor #E6E6E6
+}
+
+|Cliente|
+start
+:**(1)** Solicitar a
+visualização
+do carrinho;
+|Livraria Online\n(Sistema)|
+if (**(1)** Carrinho\nvazio?) then (sim)
+  :**(2)** Informar que não
+  foi possível prosseguir
+  sem itens no carrinho
+  **[FE-2]**;
+  stop
+else (não)
+endif
+:**(3)** Exibir os livros
+do carrinho e as
+quantidades;
+|Cliente|
+:**(3)** Confirmar
+o pedido;
+|Livraria Online\n(Sistema)|
+:**(3)** Identificar o perfil
+pelo tempo de vínculo
+**[RN01]**;
+if (**(3)** Vínculo\n< 1 ano?) then (sim)
+  :**(4)** Sem perfil:
+  desconto de 0%;
+elseif (de 1 a menos\nde 3 anos?) then (sim)
+  :**(5)** Perfil Bronze:
+  desconto de 3%;
+elseif (de 3 a\n5 anos?) then (sim)
+  :**(6)** Perfil Prata:
+  desconto de 5%;
+else (não)
+  :**(7)** Perfil Ouro
+  (acima de 5 anos):
+  desconto de 10%;
+endif
+repeat
+  |Cliente|
+  :**(8)** Informar o
+  endereço de entrega
+  e confirmar;
+  |Sistema\nde Frete|
+  :**(8)** Consultar
+  a região pelo CEP;
+  backward :**(9)** Informar
+  CEP inválido;
+repeat while (**(8)** CEP\nválido?) is (não) not (sim)
+|Livraria Online\n(Sistema)|
+if (**(10)** Região\nSudeste?\n**[RN02]**) then (sim)
+  :**(11)** Calcular
+  frete de 5%;
+else (não)
+  :**(12)** Calcular
+  frete de 10%;
+endif
+repeat
+  :**(13)** Exibir o frete
+  e o total a pagar;
+  |Cliente|
+  :**(13)** Escolher a
+  forma de pagamento,
+  preencher os dados
+  e confirmar;
+  |Livraria Online\n(Sistema)|
+  :**(13)** Validar a forma
+  e os dados de
+  pagamento **[RN03]**;
+  backward :**(14)** Informar
+  dados de pagamento
+  inválidos;
+repeat while (**(13)** Forma e\ndados válidos?) is (não) not (sim)
+:**(15)** Registrar o pedido:
+Criado → Em
+processamento **[RN04]**;
+if (**(15)** Forma de\npagamento?) then (cartão)
+  |Sistema\nde Cartão|
+  :**(16)** Autorizar
+  o pagamento
+  no cartão;
+else (Pix)
+  |Sistema\nde Banco|
+  :**(17)** Autorizar
+  o pagamento
+  via Pix;
+endif
+|Livraria Online\n(Sistema)|
+if (**(18)** Pagamento\nautorizado?) then (sim)
+  :**(19)** Mudar o pedido
+  para Confirmado,
+  destruir os itens do
+  carrinho e exibir
+  a confirmação;
+else (não)
+  :**(20)** Informar pagamento
+  não autorizado, manter
+  Em processamento por
+  até 2 dias **[FE-9, RN05]**
+  e destruir os itens
+  do carrinho;
+endif
+:**(21)** Encerrar
+o caso de uso;
+stop
+@enduml

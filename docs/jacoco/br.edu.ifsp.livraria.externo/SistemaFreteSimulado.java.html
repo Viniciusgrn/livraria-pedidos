@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SistemaFreteSimulado.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">livraria-pedidos</a> &gt; <a href="index.source.html" class="el_package">br.edu.ifsp.livraria.externo</a> &gt; <span class="el_source">SistemaFreteSimulado.java</span></div><h1>SistemaFreteSimulado.java</h1><pre class="source lang-java linenums">package br.edu.ifsp.livraria.externo;
+
+import br.edu.ifsp.livraria.aplicacao.CepInvalidoException;
+import br.edu.ifsp.livraria.aplicacao.SistemaFrete;
+import br.edu.ifsp.livraria.dominio.Regiao;
+import org.springframework.stereotype.Component;
+
+@Component
+<span class="fc" id="L9">public class SistemaFreteSimulado implements SistemaFrete {</span>
+
+    static final int PRIMEIRO_CEP_VALIDO = 1_000_000;
+    static final int ULTIMO_CEP_SUDESTE = 39_999_999;
+
+    @Override
+    public Regiao consultarRegiao(String cep) {
+<span class="fc bfc" id="L16" title="All 2 branches covered.">        if (cep == null) {</span>
+<span class="fc" id="L17">            throw new CepInvalidoException(&quot;(vazio)&quot;);</span>
+        }
+<span class="fc" id="L19">        String digitos = cep.replace(&quot;-&quot;, &quot;&quot;).trim();</span>
+<span class="fc bfc" id="L20" title="All 2 branches covered.">        if (!digitos.matches(&quot;\\d{8}&quot;)) {</span>
+<span class="fc" id="L21">            throw new CepInvalidoException(cep);</span>
+        }
+<span class="fc" id="L23">        int numero = Integer.parseInt(digitos);</span>
+<span class="fc bfc" id="L24" title="All 2 branches covered.">        if (numero &lt; PRIMEIRO_CEP_VALIDO) {</span>
+<span class="fc" id="L25">            throw new CepInvalidoException(cep);</span>
+        }
+<span class="fc bfc" id="L27" title="All 2 branches covered.">        if (numero &lt;= ULTIMO_CEP_SUDESTE) {</span>
+<span class="fc" id="L28">            return Regiao.SUDESTE;</span>
+        }
+<span class="fc" id="L30">        return Regiao.OUTRAS;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

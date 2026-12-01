@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EfetuarPedidoService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">livraria-pedidos</a> &gt; <a href="index.source.html" class="el_package">br.edu.ifsp.livraria.aplicacao</a> &gt; <span class="el_source">EfetuarPedidoService.java</span></div><h1>EfetuarPedidoService.java</h1><pre class="source lang-java linenums">package br.edu.ifsp.livraria.aplicacao;
+
+import br.edu.ifsp.livraria.dominio.Carrinho;
+import br.edu.ifsp.livraria.dominio.Cliente;
+import br.edu.ifsp.livraria.dominio.EnderecoEntrega;
+import br.edu.ifsp.livraria.dominio.FormaPagamento;
+import br.edu.ifsp.livraria.dominio.Pedido;
+import br.edu.ifsp.livraria.dominio.PerfilCliente;
+import br.edu.ifsp.livraria.dominio.Regiao;
+import br.edu.ifsp.livraria.dominio.StatusPedido;
+import br.edu.ifsp.livraria.dominio.TransicaoInvalidaException;
+import br.edu.ifsp.livraria.persistencia.CarrinhoRepository;
+import br.edu.ifsp.livraria.persistencia.ClienteRepository;
+import br.edu.ifsp.livraria.persistencia.PedidoRepository;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.util.List;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@Transactional
+public class EfetuarPedidoService {
+
+    private final ClienteRepository clientes;
+    private final CarrinhoRepository carrinhos;
+    private final PedidoRepository pedidos;
+    private final SistemaFrete sistemaFrete;
+    private final SistemaCartao sistemaCartao;
+    private final SistemaBanco sistemaBanco;
+    private final Clock relogio;
+
+    public EfetuarPedidoService(ClienteRepository clientes, CarrinhoRepository carrinhos, PedidoRepository pedidos,
+                                SistemaFrete sistemaFrete, SistemaCartao sistemaCartao, SistemaBanco sistemaBanco,
+<span class="fc" id="L37">                                Clock relogio) {</span>
+<span class="fc" id="L38">        this.clientes = clientes;</span>
+<span class="fc" id="L39">        this.carrinhos = carrinhos;</span>
+<span class="fc" id="L40">        this.pedidos = pedidos;</span>
+<span class="fc" id="L41">        this.sistemaFrete = sistemaFrete;</span>
+<span class="fc" id="L42">        this.sistemaCartao = sistemaCartao;</span>
+<span class="fc" id="L43">        this.sistemaBanco = sistemaBanco;</span>
+<span class="fc" id="L44">        this.relogio = relogio;</span>
+<span class="fc" id="L45">    }</span>
+
+    public Carrinho visualizarCarrinho(Long clienteId) {
+<span class="fc" id="L48">        Cliente cliente = buscarCliente(clienteId);</span>
+<span class="fc" id="L49">        Carrinho carrinho = buscarCarrinho(cliente);</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        if (carrinho.estaVazio()) {</span>
+<span class="fc" id="L51">            throw new CarrinhoVazioException();</span>
+        }
+<span class="fc" id="L53">        return carrinho;</span>
+    }
+
+    public ResumoPedido calcularResumo(Long clienteId, String cep) {
+<span class="fc" id="L57">        Carrinho carrinho = visualizarCarrinho(clienteId);</span>
+<span class="fc" id="L58">        PerfilCliente perfil = carrinho.getCliente().perfilEm(agora().toLocalDate());</span>
+<span class="fc" id="L59">        Regiao regiao = sistemaFrete.consultarRegiao(cep);</span>
+<span class="fc" id="L60">        BigDecimal subtotal = carrinho.subtotal().setScale(2, RoundingMode.HALF_UP);</span>
+<span class="fc" id="L61">        BigDecimal desconto = Pedido.calcularDesconto(subtotal, perfil);</span>
+<span class="fc" id="L62">        BigDecimal frete = Pedido.calcularFrete(subtotal, regiao);</span>
+<span class="fc" id="L63">        return new ResumoPedido(perfil, regiao, subtotal, desconto, frete, subtotal.subtract(desconto).add(frete));</span>
+    }
+
+    public Pedido efetuarPedido(Long clienteId, EnderecoEntrega endereco, DadosPagamento pagamento) {
+<span class="fc" id="L67">        Cliente cliente = clientes.findById(clienteId).orElse(null);</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        if (cliente == null) {</span>
+<span class="fc" id="L69">            throw new ClienteNaoEncontradoException(clienteId);</span>
+        }
+<span class="fc" id="L71">        Carrinho carrinho = buscarCarrinho(cliente);</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">        if (carrinho.estaVazio()) {</span>
+<span class="fc" id="L73">            throw new CarrinhoVazioException();</span>
+        }
+<span class="fc" id="L75">        pagamento.validar();</span>
+<span class="fc" id="L76">        Regiao regiao = sistemaFrete.consultarRegiao(endereco.getCep());</span>
+<span class="fc" id="L77">        LocalDateTime agora = agora();</span>
+
+<span class="fc" id="L79">        Pedido pedido = Pedido.criar(cliente, carrinho, endereco, regiao, pagamento.forma(), agora);</span>
+<span class="fc" id="L80">        pedido.aprovar();</span>
+
+        boolean autorizado;
+<span class="fc bfc" id="L83" title="All 2 branches covered.">        if (pagamento.forma() == FormaPagamento.CARTAO_CREDITO) {</span>
+<span class="fc" id="L84">            autorizado = sistemaCartao.autorizar(pagamento.numeroCartao(), pedido.getTotal());</span>
+        } else {
+<span class="fc" id="L86">            autorizado = sistemaBanco.autorizarPix(pagamento.chavePix(), pedido.getTotal());</span>
+        }
+
+<span class="fc bfc" id="L89" title="All 2 branches covered.">        if (autorizado) {</span>
+<span class="fc" id="L90">            pedido.registrarPagamentoAutorizado();</span>
+        } else {
+<span class="fc" id="L92">            pedido.registrarPagamentoNaoAutorizado(agora);</span>
+        }
+
+<span class="fc" id="L95">        Pedido salvo = pedidos.save(pedido);</span>
+<span class="fc" id="L96">        carrinho.esvaziar();</span>
+<span class="fc" id="L97">        carrinhos.save(carrinho);</span>
+<span class="fc" id="L98">        return salvo;</span>
+    }
+
+    public Pedido tentarNovoPagamento(Long pedidoId, DadosPagamento pagamento) {
+<span class="fc" id="L102">        Pedido pedido = buscarPedido(pedidoId);</span>
+<span class="fc bfc" id="L103" title="All 2 branches covered.">        if (pedido.getStatus() != StatusPedido.EM_PROCESSAMENTO) {</span>
+<span class="fc" id="L104">            throw new TransicaoInvalidaException(pedido.getStatus(), &quot;novaTentativaDePagamento&quot;);</span>
+        }
+<span class="fc" id="L106">        LocalDateTime agora = agora();</span>
+<span class="fc bfc" id="L107" title="All 2 branches covered.">        if (pedido.prazoDePagamentoExpirado(agora)) {</span>
+<span class="fc" id="L108">            pedido.cancelarPorFaltaDePagamento(agora);</span>
+<span class="fc" id="L109">            return pedidos.save(pedido);</span>
+        }
+<span class="fc" id="L111">        pagamento.validar();</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">        boolean autorizado = pagamento.forma() == FormaPagamento.CARTAO_CREDITO</span>
+<span class="fc" id="L113">                ? sistemaCartao.autorizar(pagamento.numeroCartao(), pedido.getTotal())</span>
+<span class="fc" id="L114">                : sistemaBanco.autorizarPix(pagamento.chavePix(), pedido.getTotal());</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">        if (autorizado) {</span>
+<span class="fc" id="L116">            pedido.registrarPagamentoAutorizado();</span>
+        } else {
+<span class="fc" id="L118">            pedido.registrarPagamentoNaoAutorizado(agora);</span>
+        }
+<span class="fc" id="L120">        return pedidos.save(pedido);</span>
+    }
+
+    public int cancelarPedidosComPagamentoExpirado() {
+<span class="fc" id="L124">        LocalDateTime agora = agora();</span>
+<span class="fc" id="L125">        int cancelados = 0;</span>
+<span class="fc" id="L126">        List&lt;Pedido&gt; emProcessamento = pedidos.findByStatus(StatusPedido.EM_PROCESSAMENTO);</span>
+<span class="fc bfc" id="L127" title="All 2 branches covered.">        for (Pedido pedido : emProcessamento) {</span>
+<span class="fc bfc" id="L128" title="All 2 branches covered.">            if (pedido.prazoDePagamentoExpirado(agora)) {</span>
+<span class="fc" id="L129">                pedido.cancelarPorFaltaDePagamento(agora);</span>
+<span class="fc" id="L130">                pedidos.save(pedido);</span>
+<span class="fc" id="L131">                cancelados++;</span>
+            }
+<span class="fc" id="L133">        }</span>
+<span class="fc" id="L134">        return cancelados;</span>
+    }
+
+    public Pedido confirmarEntrega(Long pedidoId) {
+<span class="fc" id="L138">        Pedido pedido = buscarPedido(pedidoId);</span>
+<span class="fc" id="L139">        pedido.confirmarEntrega();</span>
+<span class="fc" id="L140">        return pedidos.save(pedido);</span>
+    }
+
+    public Pedido cancelarPedido(Long pedidoId) {
+<span class="fc" id="L144">        Pedido pedido = buscarPedido(pedidoId);</span>
+<span class="fc" id="L145">        pedido.cancelar();</span>
+<span class="fc bfc" id="L146" title="All 2 branches covered.">        if (pedido.getFormaPagamento() == FormaPagamento.CARTAO_CREDITO) {</span>
+<span class="fc" id="L147">            sistemaCartao.estornar(pedido.getId(), pedido.getTotal());</span>
+        } else {
+<span class="fc" id="L149">            sistemaBanco.devolverPix(pedido.getId(), pedido.getTotal());</span>
+        }
+<span class="fc" id="L151">        return pedidos.save(pedido);</span>
+    }
+
+    public Pedido finalizarPedido(Long pedidoId) {
+<span class="fc" id="L155">        Pedido pedido = buscarPedido(pedidoId);</span>
+<span class="fc" id="L156">        pedido.finalizar();</span>
+<span class="fc" id="L157">        return pedidos.save(pedido);</span>
+    }
+
+    @Transactional(readOnly = true)
+    public List&lt;Pedido&gt; listarPedidos(Long clienteId) {
+<span class="fc" id="L162">        return pedidos.findByClienteIdOrderByIdDesc(clienteId);</span>
+    }
+
+    private Cliente buscarCliente(Long clienteId) {
+<span class="fc" id="L166">        return clientes.findById(clienteId).orElseThrow(() -&gt; new ClienteNaoEncontradoException(clienteId));</span>
+    }
+
+    private Carrinho buscarCarrinho(Cliente cliente) {
+<span class="fc" id="L170">        return carrinhos.findByClienteId(cliente.getId()).orElseGet(() -&gt; new Carrinho(cliente));</span>
+    }
+
+    private Pedido buscarPedido(Long pedidoId) {
+<span class="fc" id="L174">        return pedidos.findById(pedidoId).orElseThrow(() -&gt; new PedidoNaoEncontradoException(pedidoId));</span>
+    }
+
+    private LocalDateTime agora() {
+<span class="fc" id="L178">        return LocalDateTime.now(relogio);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

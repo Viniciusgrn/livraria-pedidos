@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DadosPagamento.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">livraria-pedidos</a> &gt; <a href="index.source.html" class="el_package">br.edu.ifsp.livraria.aplicacao</a> &gt; <span class="el_source">DadosPagamento.java</span></div><h1>DadosPagamento.java</h1><pre class="source lang-java linenums">package br.edu.ifsp.livraria.aplicacao;
+
+import br.edu.ifsp.livraria.dominio.FormaPagamento;
+
+<span class="fc" id="L5">public record DadosPagamento(FormaPagamento forma, String numeroCartao, String chavePix) {</span>
+
+    public static DadosPagamento cartao(String numeroCartao) {
+<span class="fc" id="L8">        return new DadosPagamento(FormaPagamento.CARTAO_CREDITO, numeroCartao, null);</span>
+    }
+
+    public static DadosPagamento pix(String chavePix) {
+<span class="fc" id="L12">        return new DadosPagamento(FormaPagamento.PIX, null, chavePix);</span>
+    }
+
+    public void validar() {
+<span class="fc bfc" id="L16" title="All 2 branches covered.">        if (forma == null) {</span>
+<span class="fc" id="L17">            throw new PagamentoInvalidoException(&quot;Forma de pagamento deve ser cartao de credito ou Pix&quot;);</span>
+        }
+<span class="fc bfc" id="L19" title="All 2 branches covered.">        if (forma == FormaPagamento.CARTAO_CREDITO) {</span>
+<span class="fc bfc" id="L20" title="All 4 branches covered.">            if (numeroCartao == null || !numeroCartao.matches(&quot;\\d{16}&quot;)) {</span>
+<span class="fc" id="L21">                throw new PagamentoInvalidoException(&quot;Numero do cartao deve ter exatamente 16 digitos&quot;);</span>
+            }
+        } else {
+<span class="fc bfc" id="L24" title="All 4 branches covered.">            if (chavePix == null || chavePix.isBlank()) {</span>
+<span class="fc" id="L25">                throw new PagamentoInvalidoException(&quot;Chave Pix e obrigatoria&quot;);</span>
+            }
+        }
+<span class="fc" id="L28">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

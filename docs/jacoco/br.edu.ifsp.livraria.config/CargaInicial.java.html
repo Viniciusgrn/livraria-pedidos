@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CargaInicial.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">livraria-pedidos</a> &gt; <a href="index.source.html" class="el_package">br.edu.ifsp.livraria.config</a> &gt; <span class="el_source">CargaInicial.java</span></div><h1>CargaInicial.java</h1><pre class="source lang-java linenums">package br.edu.ifsp.livraria.config;
+
+import br.edu.ifsp.livraria.dominio.Carrinho;
+import br.edu.ifsp.livraria.dominio.Cliente;
+import br.edu.ifsp.livraria.dominio.Livro;
+import br.edu.ifsp.livraria.persistencia.CarrinhoRepository;
+import br.edu.ifsp.livraria.persistencia.ClienteRepository;
+import br.edu.ifsp.livraria.persistencia.LivroRepository;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.stereotype.Component;
+
+@Component
+public class CargaInicial implements CommandLineRunner {
+
+    private final ClienteRepository clientes;
+    private final LivroRepository livros;
+    private final CarrinhoRepository carrinhos;
+
+<span class="nc" id="L21">    public CargaInicial(ClienteRepository clientes, LivroRepository livros, CarrinhoRepository carrinhos) {</span>
+<span class="nc" id="L22">        this.clientes = clientes;</span>
+<span class="nc" id="L23">        this.livros = livros;</span>
+<span class="nc" id="L24">        this.carrinhos = carrinhos;</span>
+<span class="nc" id="L25">    }</span>
+
+    @Override
+    public void run(String... args) {
+<span class="nc" id="L29">        LocalDate hoje = LocalDate.now();</span>
+
+<span class="nc" id="L31">        livros.save(new Livro(&quot;Engenharia de Software&quot;, &quot;Ian Sommerville&quot;, new BigDecimal(&quot;100.00&quot;)));</span>
+<span class="nc" id="L32">        livros.save(new Livro(&quot;Introducao ao Teste de Software&quot;, &quot;Delamaro, Maldonado e Jino&quot;, new BigDecimal(&quot;80.00&quot;)));</span>
+<span class="nc" id="L33">        livros.save(new Livro(&quot;Principios de Analise e Projeto de Sistemas com UML&quot;, &quot;Eduardo Bezerra&quot;, new BigDecimal(&quot;120.00&quot;)));</span>
+<span class="nc" id="L34">        livros.save(new Livro(&quot;Garantia da Qualidade de Software&quot;, &quot;Alexandre Bartie&quot;, new BigDecimal(&quot;59.90&quot;)));</span>
+
+<span class="nc" id="L36">        novoCliente(&quot;Ana (6 meses - sem perfil)&quot;, hoje.minusMonths(6));</span>
+<span class="nc" id="L37">        novoCliente(&quot;Bruno (1 ano menos 1 dia - sem perfil)&quot;, hoje.minusYears(1).plusDays(1));</span>
+<span class="nc" id="L38">        novoCliente(&quot;Carla (exatamente 1 ano - bronze)&quot;, hoje.minusYears(1));</span>
+<span class="nc" id="L39">        novoCliente(&quot;Diego (2 anos - bronze)&quot;, hoje.minusYears(2));</span>
+<span class="nc" id="L40">        novoCliente(&quot;Elisa (3 anos menos 1 dia - bronze)&quot;, hoje.minusYears(3).plusDays(1));</span>
+<span class="nc" id="L41">        novoCliente(&quot;Fabio (exatamente 3 anos - prata)&quot;, hoje.minusYears(3));</span>
+<span class="nc" id="L42">        novoCliente(&quot;Gabi (4 anos - prata)&quot;, hoje.minusYears(4));</span>
+<span class="nc" id="L43">        novoCliente(&quot;Hugo (exatamente 5 anos - prata)&quot;, hoje.minusYears(5));</span>
+<span class="nc" id="L44">        novoCliente(&quot;Iris (5 anos e 1 dia - ouro)&quot;, hoje.minusYears(5).minusDays(1));</span>
+<span class="nc" id="L45">        novoCliente(&quot;Joao (8 anos - ouro)&quot;, hoje.minusYears(8));</span>
+<span class="nc" id="L46">    }</span>
+
+    private void novoCliente(String nome, LocalDate dataCadastro) {
+<span class="nc" id="L49">        String email = nome.substring(0, nome.indexOf(' ')).toLowerCase() + &quot;@email.com&quot;;</span>
+<span class="nc" id="L50">        Cliente cliente = clientes.save(new Cliente(nome, email, dataCadastro));</span>
+<span class="nc" id="L51">        carrinhos.save(new Carrinho(cliente));</span>
+<span class="nc" id="L52">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

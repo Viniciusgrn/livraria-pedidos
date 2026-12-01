@@ -1,0 +1,130 @@
+@startuml 08-classes-engenharia-reversa-producao-aplicacao
+left to right direction
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+hide circle
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  ArrowColor #000000
+  BackgroundColor<<teste>> #E8F5E9
+  BorderColor<<teste>> #2E7D32
+  BackgroundColor<<stub>> #E8F5E9
+}
+skinparam package {
+  BackgroundColor #F7F7F7
+  BorderColor #555555
+}
+hide empty members
+
+package "producao: aplicacao" as p_aplicacao {
+  class CarrinhoVazioException <<exception>> {
+  }
+  class CepInvalidoException <<exception>> {
+  }
+  class ClienteNaoEncontradoException <<exception>> {
+  }
+  class DadosPagamento <<record>> {
+    - forma: FormaPagamento
+    - numeroCartao: String
+    - chavePix: String
+    + {static} cartao(numeroCartao: String): DadosPagamento
+    + {static} pix(chavePix: String): DadosPagamento
+    + validar(): void
+  }
+  class EfetuarPedidoService {
+    - clientes: ClienteRepository
+    - carrinhos: CarrinhoRepository
+    - pedidos: PedidoRepository
+    - sistemaFrete: SistemaFrete
+    - sistemaCartao: SistemaCartao
+    - sistemaBanco: SistemaBanco
+    - relogio: Clock
+    + visualizarCarrinho(clienteId: Long): Carrinho
+    + calcularResumo(clienteId: Long, cep: String): ResumoPedido
+    + efetuarPedido(clienteId: Long,\n      endereco: EnderecoEntrega,\n      pagamento: DadosPagamento): Pedido
+    + tentarNovoPagamento(pedidoId: Long,\n      pagamento: DadosPagamento): Pedido
+    + cancelarPedidosComPagamentoExpirado(): int
+    + confirmarEntrega(pedidoId: Long): Pedido
+    + cancelarPedido(pedidoId: Long): Pedido
+    + finalizarPedido(pedidoId: Long): Pedido
+    + listarPedidos(clienteId: Long): List<Pedido>
+  }
+  class PagamentoInvalidoException <<exception>> {
+  }
+  class PedidoNaoEncontradoException <<exception>> {
+  }
+  class ResumoPedido <<record>> {
+    - perfil: PerfilCliente
+    - regiao: Regiao
+    - subtotal: BigDecimal
+    - desconto: BigDecimal
+    - frete: BigDecimal
+    - total: BigDecimal
+  }
+  interface SistemaBanco {
+    + autorizarPix(chavePix: String,\n      valor: BigDecimal): boolean
+    + devolverPix(pedidoId: Long, valor: BigDecimal): void
+  }
+  interface SistemaCartao {
+    + autorizar(numeroCartao: String,\n      valor: BigDecimal): boolean
+    + estornar(pedidoId: Long, valor: BigDecimal): void
+  }
+  interface SistemaFrete {
+    + consultarRegiao(cep: String): Regiao
+  }
+}
+
+class Carrinho <<outro pacote>>
+hide Carrinho members
+class CarrinhoRepository <<outro pacote>>
+hide CarrinhoRepository members
+class Cliente <<outro pacote>>
+hide Cliente members
+class ClienteRepository <<outro pacote>>
+hide ClienteRepository members
+class EnderecoEntrega <<outro pacote>>
+hide EnderecoEntrega members
+class FormaPagamento <<outro pacote>>
+hide FormaPagamento members
+class Pedido <<outro pacote>>
+hide Pedido members
+class PedidoRepository <<outro pacote>>
+hide PedidoRepository members
+class PerfilCliente <<outro pacote>>
+hide PerfilCliente members
+class Regiao <<outro pacote>>
+hide Regiao members
+class StatusPedido <<outro pacote>>
+hide StatusPedido members
+class TransicaoInvalidaException <<outro pacote>>
+hide TransicaoInvalidaException members
+DadosPagamento --> FormaPagamento : forma
+DadosPagamento ..> PagamentoInvalidoException : <<throws>>
+EfetuarPedidoService --> ClienteRepository : clientes
+EfetuarPedidoService --> CarrinhoRepository : carrinhos
+EfetuarPedidoService --> PedidoRepository : pedidos
+EfetuarPedidoService --> SistemaFrete : sistemaFrete
+EfetuarPedidoService --> SistemaCartao : sistemaCartao
+EfetuarPedidoService --> SistemaBanco : sistemaBanco
+EfetuarPedidoService ..> Carrinho
+EfetuarPedidoService ..> CarrinhoVazioException : <<throws>>
+EfetuarPedidoService ..> Cliente
+EfetuarPedidoService ..> ClienteNaoEncontradoException : <<throws>>
+EfetuarPedidoService ..> DadosPagamento
+EfetuarPedidoService ..> EnderecoEntrega
+EfetuarPedidoService ..> FormaPagamento
+EfetuarPedidoService ..> Pedido
+EfetuarPedidoService ..> PedidoNaoEncontradoException : <<throws>>
+EfetuarPedidoService ..> PerfilCliente
+EfetuarPedidoService ..> Regiao
+EfetuarPedidoService ..> ResumoPedido
+EfetuarPedidoService ..> StatusPedido
+EfetuarPedidoService ..> TransicaoInvalidaException : <<throws>>
+ResumoPedido --> PerfilCliente : perfil
+ResumoPedido --> Regiao : regiao
+SistemaFrete ..> Regiao
+@enduml

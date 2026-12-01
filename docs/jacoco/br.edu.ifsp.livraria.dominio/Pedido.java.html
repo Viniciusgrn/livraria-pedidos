@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Pedido.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">livraria-pedidos</a> &gt; <a href="index.source.html" class="el_package">br.edu.ifsp.livraria.dominio</a> &gt; <span class="el_source">Pedido.java</span></div><h1>Pedido.java</h1><pre class="source lang-java linenums">package br.edu.ifsp.livraria.dominio;
+
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+@Entity
+public class Pedido {
+
+    public static final int PRAZO_PAGAMENTO_DIAS = 2;
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    @ManyToOne(optional = false)
+    private Cliente cliente;
+<span class="fc" id="L32">    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)</span>
+    @JoinColumn(name = &quot;pedido_id&quot;)
+    private List&lt;ItemPedido&gt; itens = new ArrayList&lt;&gt;();
+    @Embedded
+    private EnderecoEntrega enderecoEntrega;
+    @Enumerated(EnumType.STRING)
+    private PerfilCliente perfilAplicado;
+    @Enumerated(EnumType.STRING)
+    private Regiao regiao;
+    @Enumerated(EnumType.STRING)
+    private FormaPagamento formaPagamento;
+    private BigDecimal subtotal;
+    private BigDecimal desconto;
+    private BigDecimal frete;
+    private BigDecimal total;
+    @Enumerated(EnumType.STRING)
+    private StatusPedido status;
+    private LocalDateTime dataCriacao;
+    private LocalDateTime dataPrimeiraRecusa;
+
+<span class="fc" id="L52">    protected Pedido() {</span>
+<span class="fc" id="L53">    }</span>
+
+    public static Pedido criar(Cliente cliente, Carrinho carrinho, EnderecoEntrega endereco, Regiao regiao,
+                               FormaPagamento formaPagamento, LocalDateTime agora) {
+<span class="fc bfc" id="L57" title="All 12 branches covered.">        if (cliente == null || carrinho == null || endereco == null || regiao == null</span>
+                || formaPagamento == null || agora == null) {
+<span class="fc" id="L59">            throw new IllegalArgumentException(&quot;Dados obrigatorios do pedido nao informados&quot;);</span>
+        }
+<span class="fc bfc" id="L61" title="All 2 branches covered.">        if (carrinho.estaVazio()) {</span>
+<span class="fc" id="L62">            throw new IllegalArgumentException(&quot;Pedido deve ter ao menos um item&quot;);</span>
+        }
+<span class="fc" id="L64">        Pedido pedido = new Pedido();</span>
+<span class="fc" id="L65">        pedido.cliente = cliente;</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">        for (ItemCarrinho item : carrinho.getItens()) {</span>
+<span class="fc" id="L67">            pedido.itens.add(new ItemPedido(item.getLivro().getTitulo(), item.getLivro().getPreco(),</span>
+<span class="fc" id="L68">                    item.getQuantidade()));</span>
+<span class="fc" id="L69">        }</span>
+<span class="fc" id="L70">        pedido.enderecoEntrega = endereco;</span>
+<span class="fc" id="L71">        pedido.perfilAplicado = cliente.perfilEm(agora.toLocalDate());</span>
+<span class="fc" id="L72">        pedido.regiao = regiao;</span>
+<span class="fc" id="L73">        pedido.formaPagamento = formaPagamento;</span>
+<span class="fc" id="L74">        pedido.subtotal = carrinho.subtotal().setScale(2, RoundingMode.HALF_UP);</span>
+<span class="fc" id="L75">        pedido.desconto = calcularDesconto(pedido.subtotal, pedido.perfilAplicado);</span>
+<span class="fc" id="L76">        pedido.frete = calcularFrete(pedido.subtotal, regiao);</span>
+<span class="fc" id="L77">        pedido.total = pedido.subtotal.subtract(pedido.desconto).add(pedido.frete);</span>
+<span class="fc" id="L78">        pedido.status = StatusPedido.CRIADO;</span>
+<span class="fc" id="L79">        pedido.dataCriacao = agora;</span>
+<span class="fc" id="L80">        return pedido;</span>
+    }
+
+    public static BigDecimal calcularDesconto(BigDecimal subtotal, PerfilCliente perfil) {
+<span class="fc" id="L84">        return subtotal.multiply(perfil.getPercentualDesconto()).setScale(2, RoundingMode.HALF_UP);</span>
+    }
+
+    public static BigDecimal calcularFrete(BigDecimal subtotal, Regiao regiao) {
+<span class="fc" id="L88">        return subtotal.multiply(regiao.getPercentualFrete()).setScale(2, RoundingMode.HALF_UP);</span>
+    }
+
+    public void aprovar() {
+<span class="fc" id="L92">        exigirStatus(StatusPedido.CRIADO, &quot;aprovarPedido&quot;);</span>
+<span class="fc" id="L93">        status = StatusPedido.EM_PROCESSAMENTO;</span>
+<span class="fc" id="L94">    }</span>
+
+    public void registrarPagamentoNaoAutorizado(LocalDateTime agora) {
+<span class="fc" id="L97">        exigirStatus(StatusPedido.EM_PROCESSAMENTO, &quot;pagamentoNaoAutorizado&quot;);</span>
+<span class="fc bfc" id="L98" title="All 2 branches covered.">        if (dataPrimeiraRecusa == null) {</span>
+<span class="fc" id="L99">            dataPrimeiraRecusa = agora;</span>
+        }
+<span class="fc" id="L101">    }</span>
+
+    public void registrarPagamentoAutorizado() {
+<span class="fc" id="L104">        exigirStatus(StatusPedido.EM_PROCESSAMENTO, &quot;pagamentoAutorizado&quot;);</span>
+<span class="fc" id="L105">        status = StatusPedido.CONFIRMADO;</span>
+<span class="fc" id="L106">    }</span>
+
+    public boolean prazoDePagamentoExpirado(LocalDateTime agora) {
+<span class="fc bfc" id="L109" title="All 2 branches covered.">        return dataPrimeiraRecusa != null</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">                &amp;&amp; !agora.isBefore(dataPrimeiraRecusa.plusDays(PRAZO_PAGAMENTO_DIAS));</span>
+    }
+
+    public void cancelarPorFaltaDePagamento(LocalDateTime agora) {
+<span class="fc" id="L114">        exigirStatus(StatusPedido.EM_PROCESSAMENTO, &quot;cancelarPorFaltaDePagamento&quot;);</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">        if (!prazoDePagamentoExpirado(agora)) {</span>
+<span class="fc" id="L116">            throw new TransicaoInvalidaException(status, &quot;cancelarPorFaltaDePagamento (prazo nao expirado)&quot;);</span>
+        }
+<span class="fc" id="L118">        status = StatusPedido.CANCELADO;</span>
+<span class="fc" id="L119">    }</span>
+
+    public void confirmarEntrega() {
+<span class="fc" id="L122">        exigirStatus(StatusPedido.CONFIRMADO, &quot;confirmarEntrega&quot;);</span>
+<span class="fc" id="L123">        status = StatusPedido.ENTREGUE;</span>
+<span class="fc" id="L124">    }</span>
+
+    public void cancelar() {
+<span class="fc" id="L127">        exigirStatus(StatusPedido.CONFIRMADO, &quot;cancelarPedido&quot;);</span>
+<span class="fc" id="L128">        status = StatusPedido.CANCELADO;</span>
+<span class="fc" id="L129">    }</span>
+
+    public void finalizar() {
+<span class="fc bfc" id="L132" title="All 4 branches covered.">        if (status != StatusPedido.ENTREGUE &amp;&amp; status != StatusPedido.CANCELADO) {</span>
+<span class="fc" id="L133">            throw new TransicaoInvalidaException(status, &quot;finalizarPedido&quot;);</span>
+        }
+<span class="fc" id="L135">        status = StatusPedido.FINALIZADO;</span>
+<span class="fc" id="L136">    }</span>
+
+    private void exigirStatus(StatusPedido esperado, String evento) {
+<span class="fc bfc" id="L139" title="All 2 branches covered.">        if (status != esperado) {</span>
+<span class="fc" id="L140">            throw new TransicaoInvalidaException(status, evento);</span>
+        }
+<span class="fc" id="L142">    }</span>
+
+    public Long getId() {
+<span class="fc" id="L145">        return id;</span>
+    }
+
+    public Cliente getCliente() {
+<span class="fc" id="L149">        return cliente;</span>
+    }
+
+    public List&lt;ItemPedido&gt; getItens() {
+<span class="fc" id="L153">        return Collections.unmodifiableList(itens);</span>
+    }
+
+    public EnderecoEntrega getEnderecoEntrega() {
+<span class="fc" id="L157">        return enderecoEntrega;</span>
+    }
+
+    public PerfilCliente getPerfilAplicado() {
+<span class="fc" id="L161">        return perfilAplicado;</span>
+    }
+
+    public Regiao getRegiao() {
+<span class="fc" id="L165">        return regiao;</span>
+    }
+
+    public FormaPagamento getFormaPagamento() {
+<span class="fc" id="L169">        return formaPagamento;</span>
+    }
+
+    public BigDecimal getSubtotal() {
+<span class="fc" id="L173">        return subtotal;</span>
+    }
+
+    public BigDecimal getDesconto() {
+<span class="fc" id="L177">        return desconto;</span>
+    }
+
+    public BigDecimal getFrete() {
+<span class="fc" id="L181">        return frete;</span>
+    }
+
+    public BigDecimal getTotal() {
+<span class="fc" id="L185">        return total;</span>
+    }
+
+    public StatusPedido getStatus() {
+<span class="fc" id="L189">        return status;</span>
+    }
+
+    public LocalDateTime getDataCriacao() {
+<span class="fc" id="L193">        return dataCriacao;</span>
+    }
+
+    public LocalDateTime getDataPrimeiraRecusa() {
+<span class="fc" id="L197">        return dataPrimeiraRecusa;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

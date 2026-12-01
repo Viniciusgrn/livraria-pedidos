@@ -1,0 +1,88 @@
+@startuml 01a-classes-aplicacao
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  ArrowColor #000000
+}
+skinparam package {
+  BackgroundColor #F7F7F7
+  BorderColor #555555
+}
+hide empty members
+hide circle
+top to bottom direction
+
+package "aplicacao (camada de aplicação)" as aplicacao {
+  class EfetuarPedidoService <<service>> {
+    + visualizarCarrinho(clienteId: Long): Carrinho
+    + calcularResumo(clienteId: Long, cep: String): ResumoPedido
+    + efetuarPedido(clienteId: Long, endereco: EnderecoEntrega,\n      pagamento: DadosPagamento): Pedido
+    + tentarNovoPagamento(pedidoId: Long,\n      pagamento: DadosPagamento): Pedido
+    + cancelarPedidosComPagamentoExpirado(): int
+    + confirmarEntrega(pedidoId: Long): Pedido
+    + cancelarPedido(pedidoId: Long): Pedido
+    + finalizarPedido(pedidoId: Long): Pedido
+    + listarPedidos(clienteId: Long): List<Pedido>
+  }
+  class DadosPagamento <<record>> {
+    - forma: FormaPagamento
+    - numeroCartao: String
+    - chavePix: String
+    + validar(): void
+  }
+  class ResumoPedido <<record>> {
+    - perfil: PerfilCliente
+    - regiao: Regiao
+    - subtotal: BigDecimal
+    - desconto: BigDecimal
+    - frete: BigDecimal
+    - total: BigDecimal
+  }
+  interface SistemaFrete <<interface>> {
+    + consultarRegiao(cep: String): Regiao
+  }
+  interface SistemaCartao <<interface>> {
+    + autorizar(numeroCartao: String,\n      valor: BigDecimal): boolean
+    + estornar(pedidoId: Long,\n      valor: BigDecimal): void
+  }
+  interface SistemaBanco <<interface>> {
+    + autorizarPix(chavePix: String,\n      valor: BigDecimal): boolean
+    + devolverPix(pedidoId: Long,\n      valor: BigDecimal): void
+  }
+}
+
+package "dominio (camada de domínio)" as dominio {
+  class Pedido <<entity>>
+  class Carrinho <<entity>>
+  class Cliente <<entity>>
+  class EnderecoEntrega <<value object>>
+  enum Regiao <<enum>>
+  enum FormaPagamento <<enum>>
+  enum PerfilCliente <<enum>>
+}
+hide Pedido members
+hide Carrinho members
+hide Cliente members
+hide EnderecoEntrega members
+hide Regiao members
+hide FormaPagamento members
+hide PerfilCliente members
+EfetuarPedidoService --> "1" SistemaFrete : sistemaFrete
+EfetuarPedidoService --> "1" SistemaCartao : sistemaCartao
+EfetuarPedidoService ---> "1" SistemaBanco : sistemaBanco
+EfetuarPedidoService ...> DadosPagamento : <<use>>
+EfetuarPedidoService ...> ResumoPedido : <<create>>
+EfetuarPedidoService ....> Pedido : <<create>>
+EfetuarPedidoService ....> Carrinho : <<use>>
+EfetuarPedidoService ....> Cliente : <<use>>
+EfetuarPedidoService ....> EnderecoEntrega : <<use>>
+DadosPagamento --> "1" FormaPagamento : forma
+SistemaFrete ...> Regiao : <<use>>
+ResumoPedido --> "1" PerfilCliente : perfil
+ResumoPedido --> "1" Regiao : regiao
+@enduml

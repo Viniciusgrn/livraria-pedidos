@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TratadorDeErros.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">livraria-pedidos</a> &gt; <a href="index.source.html" class="el_package">br.edu.ifsp.livraria.web</a> &gt; <span class="el_source">TratadorDeErros.java</span></div><h1>TratadorDeErros.java</h1><pre class="source lang-java linenums">package br.edu.ifsp.livraria.web;
+
+import br.edu.ifsp.livraria.aplicacao.CarrinhoVazioException;
+import br.edu.ifsp.livraria.aplicacao.CepInvalidoException;
+import br.edu.ifsp.livraria.aplicacao.ClienteNaoEncontradoException;
+import br.edu.ifsp.livraria.aplicacao.PagamentoInvalidoException;
+import br.edu.ifsp.livraria.aplicacao.PedidoNaoEncontradoException;
+import br.edu.ifsp.livraria.dominio.TransicaoInvalidaException;
+import java.util.Map;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+@RestControllerAdvice
+<span class="nc" id="L16">public class TratadorDeErros {</span>
+
+    @ExceptionHandler({CarrinhoVazioException.class, CepInvalidoException.class, PagamentoInvalidoException.class,
+            IllegalArgumentException.class})
+    public ResponseEntity&lt;Map&lt;String, String&gt;&gt; requisicaoInvalida(RuntimeException e) {
+<span class="nc" id="L21">        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(Map.of(&quot;erro&quot;, e.getMessage()));</span>
+    }
+
+    @ExceptionHandler({ClienteNaoEncontradoException.class, PedidoNaoEncontradoException.class})
+    public ResponseEntity&lt;Map&lt;String, String&gt;&gt; naoEncontrado(RuntimeException e) {
+<span class="nc" id="L26">        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of(&quot;erro&quot;, e.getMessage()));</span>
+    }
+
+    @ExceptionHandler(TransicaoInvalidaException.class)
+    public ResponseEntity&lt;Map&lt;String, String&gt;&gt; conflito(RuntimeException e) {
+<span class="nc" id="L31">        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(&quot;erro&quot;, e.getMessage()));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

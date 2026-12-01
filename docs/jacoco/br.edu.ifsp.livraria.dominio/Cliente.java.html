@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Cliente.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">livraria-pedidos</a> &gt; <a href="index.source.html" class="el_package">br.edu.ifsp.livraria.dominio</a> &gt; <span class="el_source">Cliente.java</span></div><h1>Cliente.java</h1><pre class="source lang-java linenums">package br.edu.ifsp.livraria.dominio;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import java.time.LocalDate;
+
+@Entity
+public class Cliente {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private String nome;
+    private String email;
+    private LocalDate dataCadastro;
+
+<span class="nc" id="L19">    protected Cliente() {</span>
+<span class="nc" id="L20">    }</span>
+
+<span class="fc" id="L22">    public Cliente(String nome, String email, LocalDate dataCadastro) {</span>
+<span class="fc bfc" id="L23" title="All 4 branches covered.">        if (nome == null || nome.isBlank()) {</span>
+<span class="fc" id="L24">            throw new IllegalArgumentException(&quot;Nome do cliente e obrigatorio&quot;);</span>
+        }
+<span class="fc bfc" id="L26" title="All 2 branches covered.">        if (dataCadastro == null) {</span>
+<span class="fc" id="L27">            throw new IllegalArgumentException(&quot;Data de cadastro e obrigatoria&quot;);</span>
+        }
+<span class="fc" id="L29">        this.nome = nome;</span>
+<span class="fc" id="L30">        this.email = email;</span>
+<span class="fc" id="L31">        this.dataCadastro = dataCadastro;</span>
+<span class="fc" id="L32">    }</span>
+
+    public PerfilCliente perfilEm(LocalDate hoje) {
+<span class="fc" id="L35">        return PerfilCliente.porVinculo(dataCadastro, hoje);</span>
+    }
+
+    public Long getId() {
+<span class="fc" id="L39">        return id;</span>
+    }
+
+    public String getNome() {
+<span class="fc" id="L43">        return nome;</span>
+    }
+
+    public String getEmail() {
+<span class="fc" id="L47">        return email;</span>
+    }
+
+    public LocalDate getDataCadastro() {
+<span class="fc" id="L51">        return dataCadastro;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

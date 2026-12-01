@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Livro.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">livraria-pedidos</a> &gt; <a href="index.source.html" class="el_package">br.edu.ifsp.livraria.dominio</a> &gt; <span class="el_source">Livro.java</span></div><h1>Livro.java</h1><pre class="source lang-java linenums">package br.edu.ifsp.livraria.dominio;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import java.math.BigDecimal;
+
+@Entity
+public class Livro {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private String titulo;
+    private String autor;
+    private BigDecimal preco;
+
+<span class="nc" id="L19">    protected Livro() {</span>
+<span class="nc" id="L20">    }</span>
+
+<span class="fc" id="L22">    public Livro(String titulo, String autor, BigDecimal preco) {</span>
+<span class="fc bfc" id="L23" title="All 4 branches covered.">        if (titulo == null || titulo.isBlank()) {</span>
+<span class="fc" id="L24">            throw new IllegalArgumentException(&quot;Titulo do livro e obrigatorio&quot;);</span>
+        }
+<span class="fc bfc" id="L26" title="All 4 branches covered.">        if (preco == null || preco.signum() &lt;= 0) {</span>
+<span class="fc" id="L27">            throw new IllegalArgumentException(&quot;Preco do livro deve ser maior que zero&quot;);</span>
+        }
+<span class="fc" id="L29">        this.titulo = titulo;</span>
+<span class="fc" id="L30">        this.autor = autor;</span>
+<span class="fc" id="L31">        this.preco = preco;</span>
+<span class="fc" id="L32">    }</span>
+
+    public Long getId() {
+<span class="fc" id="L35">        return id;</span>
+    }
+
+    public String getTitulo() {
+<span class="fc" id="L39">        return titulo;</span>
+    }
+
+    public String getAutor() {
+<span class="fc" id="L43">        return autor;</span>
+    }
+
+    public BigDecimal getPreco() {
+<span class="fc" id="L47">        return preco;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

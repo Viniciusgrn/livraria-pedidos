@@ -1,0 +1,29 @@
+@startuml 05-estados
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam state {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  ArrowColor #000000
+}
+
+state "Pedido Criado" as Criado
+state "Em Processamento" as EmProcessamento
+state "Confirmado" as Confirmado
+state "Entregue" as Entregue
+state "Cancelado" as Cancelado
+state "Finalizado" as Finalizado
+
+[*] --> Criado : efetuarPedido()
+Criado --> EmProcessamento : **t1** aprovarPedido()
+EmProcessamento --> EmProcessamento : **t2** pagamentoNaoAutorizado()\n[menos de 2 dias desde a 1ª recusa]\n/ notificarCliente()
+EmProcessamento --> Confirmado : **t3** pagamentoAutorizado()
+EmProcessamento --> Cancelado : **t4** after(2 dias)\n[pagamento não autorizado]
+Confirmado --> Entregue : **t5** confirmarEntrega()
+Confirmado --> Cancelado : **t6** cancelarPedido()\n[não entregue]\n/ estornarPagamento()
+Entregue --> Finalizado : **t7** finalizarPedido()
+Cancelado --> Finalizado : **t8** finalizarPedido()
+Finalizado --> [*]
+@enduml

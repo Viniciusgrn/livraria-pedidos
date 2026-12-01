@@ -1,0 +1,81 @@
+@startuml 08-classes-engenharia-reversa-producao-infra
+left to right direction
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+hide circle
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  ArrowColor #000000
+  BackgroundColor<<teste>> #E8F5E9
+  BorderColor<<teste>> #2E7D32
+  BackgroundColor<<stub>> #E8F5E9
+}
+skinparam package {
+  BackgroundColor #F7F7F7
+  BorderColor #555555
+}
+hide empty members
+
+package "producao: persistencia" as p_persistencia {
+  interface CarrinhoRepository {
+    + findByClienteId(clienteId: Long): Optional<Carrinho>
+  }
+  interface ClienteRepository {
+  }
+  interface LivroRepository {
+  }
+  interface PedidoRepository {
+    + findByStatus(status: StatusPedido): List<Pedido>
+    + findByClienteIdOrderByIdDesc(clienteId: Long): List<Pedido>
+  }
+}
+
+package "producao: externo" as p_externo {
+  class SistemaBancoSimulado {
+    + autorizarPix(chavePix: String,\n      valor: BigDecimal): boolean
+    + devolverPix(pedidoId: Long, valor: BigDecimal): void
+  }
+  class SistemaCartaoSimulado {
+    + autorizar(numeroCartao: String,\n      valor: BigDecimal): boolean
+    + estornar(pedidoId: Long, valor: BigDecimal): void
+  }
+  class SistemaFreteSimulado {
+    + consultarRegiao(cep: String): Regiao
+  }
+}
+
+class Carrinho <<outro pacote>>
+hide Carrinho members
+class CepInvalidoException <<outro pacote>>
+hide CepInvalidoException members
+class Cliente <<outro pacote>>
+hide Cliente members
+class Livro <<outro pacote>>
+hide Livro members
+class Pedido <<outro pacote>>
+hide Pedido members
+class Regiao <<outro pacote>>
+hide Regiao members
+class SistemaBanco <<outro pacote>>
+hide SistemaBanco members
+class SistemaCartao <<outro pacote>>
+hide SistemaCartao members
+class SistemaFrete <<outro pacote>>
+hide SistemaFrete members
+class StatusPedido <<outro pacote>>
+hide StatusPedido members
+CarrinhoRepository ..> Carrinho
+ClienteRepository ..> Cliente
+LivroRepository ..> Livro
+PedidoRepository ..> Pedido
+PedidoRepository ..> StatusPedido
+SistemaBanco <|.. SistemaBancoSimulado
+SistemaCartao <|.. SistemaCartaoSimulado
+SistemaFrete <|.. SistemaFreteSimulado
+SistemaFreteSimulado ..> CepInvalidoException : <<throws>>
+SistemaFreteSimulado ..> Regiao
+@enduml
