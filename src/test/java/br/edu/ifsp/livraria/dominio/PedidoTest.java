@@ -19,6 +19,7 @@ class PedidoTest {
     private static final EnderecoEntrega ENDERECO =
             new EnderecoEntrega("12900-000", "Rua das Flores", "100", "Braganca Paulista", "SP");
 
+    /** Driver: monta um pedido de R$ 200,00 (2 x R$ 100,00) para um cliente com o vinculo informado. */
     private static Pedido novoPedido(LocalDate cadastro, Regiao regiao, FormaPagamento forma) {
         Cliente cliente = new Cliente("Cliente de Teste", "teste@email.com", cadastro);
         Carrinho carrinho = new Carrinho(cliente);

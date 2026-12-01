@@ -38,6 +38,19 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+/**
+ * Testes de unidade da classe de aplicacao EfetuarPedidoService (caixa-branca).
+ *
+ * Recursos de apoio utilizados:
+ *  - MOCKS (Mockito): repositorios (ClienteRepository, CarrinhoRepository, PedidoRepository) e os
+ *    sistemas externos (SistemaFrete, SistemaCartao, SistemaBanco). Isolam o servico do banco de
+ *    dados e dos atores secundarios e permitem verificar as interacoes (verify).
+ *  - STUB: RelogioDeTeste, que fixa a data/hora atual.
+ *  - DRIVER: a propria classe de teste, que aciona os metodos do servico com os dados de teste.
+ *
+ * Os testes C1..C5 de efetuarPedido percorrem os caminhos independentes do GFC gerado para o
+ * metodo (complexidade ciclomatica V(G) = 5).
+ */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("EfetuarPedidoService")
 class EfetuarPedidoServiceTest {
@@ -50,12 +63,14 @@ class EfetuarPedidoServiceTest {
     private static final DadosPagamento CARTAO = DadosPagamento.cartao("4111111111111111");
     private static final DadosPagamento PIX = DadosPagamento.pix("cliente@email.com");
 
+    // MOCKS dos repositorios (persistencia)
     @Mock
     private ClienteRepository clientes;
     @Mock
     private CarrinhoRepository carrinhos;
     @Mock
     private PedidoRepository pedidos;
+    // MOCKS dos atores secundarios (sistemas externos)
     @Mock
     private SistemaFrete sistemaFrete;
     @Mock
@@ -63,6 +78,7 @@ class EfetuarPedidoServiceTest {
     @Mock
     private SistemaBanco sistemaBanco;
 
+    // STUB do relogio
     private RelogioDeTeste relogio;
 
     private EfetuarPedidoService servico;
@@ -79,6 +95,7 @@ class EfetuarPedidoServiceTest {
         carrinho = new Carrinho(cliente);
         carrinho.adicionar(new Livro("Engenharia de Software", "Sommerville", new BigDecimal("100.00")), 2);
 
+        // comportamento padrao dos mocks (lenient: nem todo teste usa todas as respostas)
         lenient().when(clientes.findById(ID_CLIENTE)).thenReturn(Optional.of(cliente));
         lenient().when(carrinhos.findByClienteId(any())).thenReturn(Optional.of(carrinho));
         lenient().when(sistemaFrete.consultarRegiao(anyString())).thenReturn(Regiao.SUDESTE);

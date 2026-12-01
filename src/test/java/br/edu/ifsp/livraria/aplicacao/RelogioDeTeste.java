@@ -7,6 +7,10 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 
+/**
+ * STUB do relogio do sistema: devolve sempre o instante configurado pelo teste,
+ * tornando deterministicos os calculos que dependem da data atual (RN01 e RN05).
+ */
 class RelogioDeTeste extends Clock {
 
     private Instant instante;
